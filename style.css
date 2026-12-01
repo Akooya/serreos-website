@@ -1339,7 +1339,13 @@ body.nav-open .hr-nav-backdrop {
   --sr-dusk: 0;
   position: relative;
   overflow: hidden;
-  background: var(--sr-bg-alt);
+  background: linear-gradient(
+    180deg,
+    var(--sr-bg-alt) 0%,
+    var(--sr-bg-alt) 58%,
+    rgba(15, 20, 30, 0.84) 84%,
+    #0f141e 100%
+  );
   padding: 4.5rem 0 3.5rem;
 }
 
@@ -1352,7 +1358,7 @@ body.nav-open .hr-nav-backdrop {
     180deg,
     rgba(15, 20, 30, 0) 0%,
     rgba(15, 20, 30, 0.08) 38%,
-    rgba(15, 20, 30, 0.76) 72%,
+    rgba(15, 20, 30, 0.62) 72%,
     #0f141e 98%
   );
   opacity: var(--sr-dusk);
@@ -1373,19 +1379,19 @@ body.nav-open .hr-nav-backdrop {
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--sr-ink-soft);
+  color: rgba(255, 255, 255, 0.88);
   transition: color 0.4s ease;
 }
 
 .hr-process-sec.is-dusk-cue .hr-dusk-cue {
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .hr-dusk-line {
   flex: 1 1 80px;
   max-width: 180px;
   height: 1px;
-  background: rgba(17, 24, 39, 0.16);
+  background: rgba(255, 255, 255, 0.24);
   transition: background-color 0.4s ease;
 }
 
@@ -1605,8 +1611,11 @@ body.nav-open .hr-nav-backdrop {
 .hr-contact-form-card select {
   appearance: none;
   -webkit-appearance: none;
+  -moz-appearance: none;
   padding-right: 2.75rem;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -1614,11 +1623,15 @@ body.nav-open .hr-nav-backdrop {
   background-size: 16px 16px;
 }
 
+.hr-contact-form-card select::picker-icon {
+  display: none;
+}
+
 .hr-contact-form-card input:focus,
 .hr-contact-form-card select:focus,
 .hr-contact-form-card textarea:focus {
   outline: none;
-  background: #ffffff;
+  background-color: #ffffff;
   border-color: var(--sr-ink);
   box-shadow: 0 0 0 4px rgba(17, 24, 39, 0.12);
 }

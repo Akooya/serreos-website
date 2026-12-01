@@ -402,34 +402,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (archTrack) {
     const archCards = Array.from(archTrack.querySelectorAll('.hr-arch-card'));
-    const archDots = [];
+    let archDots = [];
+    let currentStopCount = 0;
 
     const getStep = () => {
       const card = archCards[0];
       return card ? card.getBoundingClientRect().width + 24 : 360;
     };
 
+    const rebuildArchDots = () => {
+      if (!archDotsWrap || archCards.length <= 1) return;
+      const maxScroll = Math.max(0, archTrack.scrollWidth - archTrack.clientWidth);
+      const step = Math.max(1, getStep());
+      const stopCount = maxScroll <= 8 ? 1 : Math.min(archCards.length, Math.max(2, Math.round(maxScroll / step) + 1));
+
+      if (stopCount === currentStopCount) return;
+      currentStopCount = stopCount;
+      archDotsWrap.innerHTML = '';
+      archDots = [];
+
+      if (stopCount <= 1) return;
+
+      for (let idx = 0; idx < stopCount; idx += 1) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hr-arch-dot' + (idx === 0 ? ' is-active' : '');
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        dot.setAttribute('aria-label', `Einblicke Ansicht ${idx + 1} von ${stopCount}`);
+        dot.addEventListener('click', () => {
+          const maxNow = Math.max(0, archTrack.scrollWidth - archTrack.clientWidth);
+          const targetLeft = stopCount > 1 ? Math.round((idx / (stopCount - 1)) * maxNow) : 0;
+          archTrack.scrollTo({ left: targetLeft, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
+        archDotsWrap.appendChild(dot);
+        archDots.push(dot);
+      }
+    };
+
     const syncArchUi = () => {
+      rebuildArchDots();
       const maxScroll = Math.max(0, archTrack.scrollWidth - archTrack.clientWidth);
       const left = archTrack.scrollLeft;
 
       if (prevBtn) prevBtn.disabled = left <= 8;
       if (nextBtn) nextBtn.disabled = left >= maxScroll - 8;
 
-      if (archDots.length && archCards.length) {
-        let activeIdx = 0;
-        if (left >= maxScroll - 10 && maxScroll > 0) {
-          activeIdx = archCards.length - 1;
-        } else {
-          let bestDist = Infinity;
-          archCards.forEach((card, idx) => {
-            const dist = Math.abs(card.offsetLeft - left);
-            if (dist < bestDist) {
-              bestDist = dist;
-              activeIdx = idx;
-            }
-          });
-        }
+      if (archDots.length > 1 && maxScroll > 0) {
+        const ratio = Math.min(1, Math.max(0, left / maxScroll));
+        const activeIdx = Math.round(ratio * (archDots.length - 1));
         archDots.forEach((dot, idx) => {
           const isActive = idx === activeIdx;
           dot.classList.toggle('is-active', isActive);
@@ -437,25 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     };
-
-    if (archDotsWrap && archCards.length > 1) {
-      archCards.forEach((card, idx) => {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'hr-arch-dot' + (idx === 0 ? ' is-active' : '');
-        dot.setAttribute('role', 'tab');
-        dot.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
-        const heading = card.querySelector('h3')?.textContent?.trim() || `Einblick ${idx + 1}`;
-        dot.setAttribute('aria-label', `${heading} anzeigen`);
-        dot.addEventListener('click', () => {
-          const maxScroll = Math.max(0, archTrack.scrollWidth - archTrack.clientWidth);
-          const targetLeft = Math.min(card.offsetLeft, maxScroll);
-          archTrack.scrollTo({ left: targetLeft, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-        });
-        archDotsWrap.appendChild(dot);
-        archDots.push(dot);
-      });
-    }
 
     if (prevBtn && nextBtn) {
       const scrollByCard = (direction) => {
