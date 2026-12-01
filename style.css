@@ -332,17 +332,18 @@ img {
 .hr-nav-links {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.55rem;
   list-style: none;
 }
 
 .hr-nav-links a {
   position: relative;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--sr-ink-soft);
+  white-space: nowrap;
   padding: 0.3rem 0;
   transition: color 0.22s ease;
 }
@@ -749,6 +750,25 @@ body.nav-open .hr-nav-backdrop {
   color: var(--sr-ink-soft);
 }
 
+.hr-rail-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  color: var(--sr-ink);
+  transition: color 0.2s ease, transform 0.25s var(--sr-ease);
+}
+
+.hr-rail-rating:hover {
+  color: var(--sr-ink-hover);
+  transform: translateY(-1px);
+}
+
+.hr-rail-star {
+  color: #f59e0b;
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
 .hr-dot-emerald {
   width: 7px;
   height: 7px;
@@ -1145,6 +1165,135 @@ body.nav-open .hr-nav-backdrop {
 .hr-arch-card:hover .hr-arch-cta {
   gap: 0.72rem;
   color: #cbd5e1;
+}
+
+/* ==========================================================================
+   4b. „Google-Bewertungen“ – Eigenes Serreos-Design mit Direktlink
+   ========================================================================== */
+.hr-reviews-sec {
+  background: var(--sr-white);
+  padding: 1rem 0 4.5rem;
+  scroll-margin-top: 96px;
+}
+
+.hr-reviews-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(270px, 0.9fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 2.5rem 3.2rem;
+  padding: 2.8rem 3rem;
+  border-radius: var(--sr-radius-lg);
+  background: linear-gradient(135deg, #f3f6fb 0%, #f9fafc 55%, #ffffff 100%);
+  border: 1px solid var(--sr-border);
+  box-shadow: 0 24px 52px -30px rgba(17, 24, 39, 0.16);
+}
+
+.hr-reviews-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 2.5rem;
+  border-right: 1px solid var(--sr-border);
+}
+
+.hr-google-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.44rem 0.98rem;
+  border-radius: var(--sr-radius-pill);
+  background: #ffffff;
+  border: 1px solid var(--sr-border);
+  box-shadow: 0 8px 20px -14px rgba(17, 24, 39, 0.18);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sr-ink);
+  margin-bottom: 1.35rem;
+}
+
+.hr-google-g {
+  flex-shrink: 0;
+}
+
+.hr-reviews-score-row {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin-bottom: 0.85rem;
+}
+
+.hr-reviews-num {
+  font-size: clamp(3.2rem, 5.2vw, 4.35rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--sr-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-reviews-stars-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.hr-reviews-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  color: #f59e0b;
+}
+
+.hr-reviews-caption {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sr-ink);
+}
+
+.hr-reviews-meta {
+  font-size: 0.86rem;
+  color: var(--sr-ink-soft);
+  line-height: 1.5;
+}
+
+.hr-reviews-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hr-reviews-title {
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--sr-ink);
+  margin-bottom: 0.75rem;
+}
+
+.hr-reviews-text {
+  font-size: 0.98rem;
+  color: var(--sr-ink-soft);
+  line-height: 1.62;
+  max-width: 560px;
+  margin-bottom: 1.6rem;
+}
+
+.hr-reviews-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.hr-reviews-note {
+  font-size: 0.78rem;
+  color: var(--sr-ink-muted);
+  line-height: 1.45;
 }
 
 /* ==========================================================================
@@ -1783,6 +1932,22 @@ body.nav-open .hr-nav-backdrop {
   color: var(--sr-ink);
 }
 
+.hr-footer-pill-review {
+  gap: 0.45rem;
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.hr-footer-star {
+  color: #fbbf24;
+  font-size: 0.94rem;
+  line-height: 1;
+}
+
+.hr-footer-pill-review:hover .hr-footer-star {
+  color: #d97706;
+}
+
 .hr-footer-bottom {
   padding-top: 1.5rem;
   display: flex;
@@ -1899,6 +2064,16 @@ body.nav-open .hr-nav-backdrop {
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
+@media (max-width: 1080px) {
+  .hr-nav-links {
+    gap: 1.05rem;
+  }
+
+  .hr-nav-links a {
+    font-size: 0.78rem;
+  }
+}
+
 @media (max-width: 1024px) {
   .hr-services-grid .hr-service-card {
     flex: 0 0 calc((100% - 1.5rem) / 2);
@@ -1907,6 +2082,19 @@ body.nav-open .hr-nav-backdrop {
 
   .hr-arch-track {
     grid-auto-columns: calc(50% - 0.75rem);
+  }
+
+  .hr-reviews-card {
+    grid-template-columns: 1fr;
+    gap: 1.85rem;
+    padding: 2.2rem 2rem;
+  }
+
+  .hr-reviews-score {
+    padding-right: 0;
+    padding-bottom: 1.65rem;
+    border-right: none;
+    border-bottom: 1px solid var(--sr-border);
   }
 
   .hr-contact-shell {
@@ -2022,7 +2210,28 @@ body.nav-open .hr-nav-backdrop {
   }
 
   .hr-gallery-sec {
-    padding: 3.4rem 0 3.6rem;
+    padding: 3.4rem 0 2.6rem;
+  }
+
+  .hr-reviews-sec {
+    padding: 0.5rem 0 3.4rem;
+  }
+
+  .hr-reviews-card {
+    padding: 1.75rem 1.35rem;
+    border-radius: 26px;
+  }
+
+  .hr-reviews-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hr-reviews-actions .hr-btn-emerald,
+  .hr-reviews-actions .hr-btn-outline-pill {
+    width: 100%;
+    justify-content: center;
   }
 
   .hr-process-sec {
