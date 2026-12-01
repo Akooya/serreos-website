@@ -23,6 +23,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const processSection = document.getElementById('process');
   const contactBackdropImg = document.querySelector('#contactBackdrop img');
   const contactSection = document.getElementById('contact');
+  const spyLinks = Array.from(document.querySelectorAll('#navLinks a[href^="#"]'))
+    .map((link) => {
+      const target = document.querySelector(link.getAttribute('href'));
+      return target ? { link, target } : null;
+    })
+    .filter(Boolean);
 
   const clamp01 = (val) => Math.min(1, Math.max(0, val));
   const smoothstep = (edge0, edge1, x) => {
@@ -59,11 +65,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const travel = Math.max(1, openingTrack.offsetHeight - openingStage.offsetHeight);
         const p = clamp01(-rect.top / travel);
 
-        const logoOp = 1 - smoothstep(0.06, 0.54, p);
-        const logoShift = smoothstep(0.02, 0.6, p);
-        const navShow = smoothstep(0.2, 0.66, p);
-        const veilOp = smoothstep(0.24, 0.88, p);
-        const solidOp = smoothstep(0.68, 0.96, p);
+        const logoOp = 1 - smoothstep(0.06, 0.56, p);
+        const logoShift = smoothstep(0.02, 0.62, p);
+        const navShow = smoothstep(0.22, 0.68, p);
+        const veilOp = smoothstep(0.26, 0.9, p);
+        const solidOp = smoothstep(0.74, 0.98, p);
         const cueOp = 1 - smoothstep(0.01, 0.16, p);
 
         openingStage.style.setProperty('--sr-hero-p', p.toFixed(4));
@@ -115,6 +121,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const offset = (progress - 0.5) * 34;
         contactBackdropImg.style.transform = `scale(1.09) translate3d(0, ${offset.toFixed(1)}px, 0)`;
       }
+    }
+
+    if (spyLinks.length) {
+      const probeY = window.innerHeight * 0.34;
+      let activeEntry = null;
+      spyLinks.forEach((entry) => {
+        const rect = entry.target.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          activeEntry = entry;
+        }
+      });
+      spyLinks.forEach((entry) => {
+        entry.link.classList.toggle('active', entry === activeEntry);
+      });
     }
     scrollTicking = false;
   };
@@ -180,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
+            setTimeout(() => entry.target.classList.add('is-settled'), 850);
             obs.unobserve(entry.target);
           }
         });
@@ -372,21 +393,94 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ------------------------------------------------------------------------
-  // 8. Arched Showcase Carousel Controls
+  // 8. Arched Showcase Carousel Controls, Dots & Active State
   // ------------------------------------------------------------------------
   const archTrack = document.getElementById('hrArchTrack');
   const prevBtn = document.getElementById('hrArchPrev');
   const nextBtn = document.getElementById('hrArchNext');
+  const archDotsWrap = document.getElementById('hrArchDots');
 
-  if (archTrack && prevBtn && nextBtn) {
-    const scrollByCard = (direction) => {
-      const card = archTrack.querySelector('.hr-arch-card');
-      const step = card ? card.getBoundingClientRect().width + 24 : 360;
-      archTrack.scrollBy({ left: direction * step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  if (archTrack) {
+    const archCards = Array.from(archTrack.querySelectorAll('.hr-arch-card'));
+    const archDots = [];
+
+    const getStep = () => {
+      const card = archCards[0];
+      return card ? card.getBoundingClientRect().width + 24 : 360;
     };
 
-    prevBtn.addEventListener('click', () => scrollByCard(-1));
-    nextBtn.addEventListener('click', () => scrollByCard(1));
+    const syncArchUi = () => {
+      const maxScroll = Math.max(0, archTrack.scrollWidth - archTrack.clientWidth);
+      const left = archTrack.scrollLeft;
+
+      if (prevBtn) prevBtn.disabled = left <= 8;
+      if (nextBtn) nextBtn.disabled = left >= maxScroll - 8;
+
+      if (archDots.length && archCards.length) {
+        let activeIdx = 0;
+        if (left >= maxScroll - 10 && maxScroll > 0) {
+          activeIdx = archCards.length - 1;
+        } else {
+          let bestDist = Infinity;
+          archCards.forEach((card, idx) => {
+            const dist = Math.abs(card.offsetLeft - left);
+            if (dist < bestDist) {
+              bestDist = dist;
+              activeIdx = idx;
+            }
+          });
+        }
+        archDots.forEach((dot, idx) => {
+          const isActive = idx === activeIdx;
+          dot.classList.toggle('is-active', isActive);
+          dot.setAttribute('aria-selected', String(isActive));
+        });
+      }
+    };
+
+    if (archDotsWrap && archCards.length > 1) {
+      archCards.forEach((card, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hr-arch-dot' + (idx === 0 ? ' is-active' : '');
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        const heading = card.querySelector('h3')?.textContent?.trim() || `Einblick ${idx + 1}`;
+        dot.setAttribute('aria-label', `${heading} anzeigen`);
+        dot.addEventListener('click', () => {
+          const maxScroll = Math.max(0, archTrack.scrollWidth - archTrack.clientWidth);
+          const targetLeft = Math.min(card.offsetLeft, maxScroll);
+          archTrack.scrollTo({ left: targetLeft, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
+        archDotsWrap.appendChild(dot);
+        archDots.push(dot);
+      });
+    }
+
+    if (prevBtn && nextBtn) {
+      const scrollByCard = (direction) => {
+        archTrack.scrollBy({ left: direction * getStep(), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      };
+      prevBtn.addEventListener('click', () => scrollByCard(-1));
+      nextBtn.addEventListener('click', () => scrollByCard(1));
+    }
+
+    let archScrollTicking = false;
+    archTrack.addEventListener(
+      'scroll',
+      () => {
+        if (!archScrollTicking) {
+          window.requestAnimationFrame(() => {
+            syncArchUi();
+            archScrollTicking = false;
+          });
+          archScrollTicking = true;
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener('resize', syncArchUi, { passive: true });
+    syncArchUi();
   }
 
   // ------------------------------------------------------------------------
